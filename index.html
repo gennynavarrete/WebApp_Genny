@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probabilidad y Estadística - Herramienta Educativa</title>
+    <meta name="description" content="Aplicación interactiva para cálculos estadísticos, probabilidad y combinatoria.">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap 5 & Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.7);
+            --primary-accent: #6366f1;
+            /* Indigo */
+            --secondary-accent: #ec4899;
+            /* Pink */
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+            --border-color: rgba(226, 232, 240, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(20, 184, 166, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        h1,
+        h2,
+        h3,
+        .navbar-brand {
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .navbar {
+            background-color: var(--glass-bg) !important;
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--text-main) !important;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand i {
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .card-header {
+            background-color: transparent !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            padding: 1.5rem 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--text-main) !important;
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+        }
+
+        .card-header i {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+            color: var(--primary-accent) !important;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 1.25rem;
+        }
+
+        .btn {
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-accent), #4f46e5);
+            border: none;
+            color: white;
+            box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -8px rgba(99, 102, 241, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-outline-secondary {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-dim);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-outline-secondary:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border-color: var(--text-dim);
+        }
+
+        .result-badge {
+            font-family: 'Outfit', sans-serif;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 16px 24px;
+            color: var(--text-main);
+            transition: all 0.3s;
+            box-shadow: var(--shadow-sm);
+            flex: 1 1 200px;
+            margin: 8px;
+        }
+
+        .result-badge:hover {
+            border-color: var(--primary-accent);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .result-badge strong {
+            color: var(--primary-accent);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 4px;
+            opacity: 0.8;
+        }
+
+        .table-custom {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .table-custom thead th {
+            background-color: #f8fafc !important;
+            color: var(--text-dim) !important;
+            border-bottom: 2px solid var(--border-color) !important;
+            padding: 1rem !important;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .table-custom td {
+            padding: 1rem !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+
+        .form-control {
+            background-color: white !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-main) !important;
+            border-radius: 16px;
+            padding: 14px 18px;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-accent) !important;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+        }
+
+        .chart-container {
+            height: 450px;
+            margin: 1.5rem 0;
+            padding: 1rem;
+        }
+
+        #tree-diagram {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            color: var(--text-main);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.02);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.8;
+        }
+
+        .math-symbol-bg {
+            display: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+            border: 2px solid var(--bg-main);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark mb-5">
+        <div class="container justify-content-center">
+            <span class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+                <i class="bi bi-calculator-fill text-accent"></i>
+                Probabilidad y Estadística
+            </span>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <!-- Entrada de Datos -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header position-relative">
+                        <i class="bi bi-input-cursor-text"></i>
+                        Entrada de Datos
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="dataInput" class="form-label">Ingresa los datos separados por comas (mín.
+                                20)</label>
+                            <textarea class="form-control" id="dataInput" rows="3"
+                                placeholder="Ej: 10, 15, 20, 25, ..."></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="processData()">Calcular Todo</button>
+                            <button class="btn btn-outline-secondary" onclick="generateRandomData()">Generar 20 Datos
+                                Aleatorios</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados Estadísticos -->
+        <div id="resultsSection" style="display: none;">
+            <div class="row">
+                <!-- Descriptiva -->
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header position-relative">
+                            <i class="bi bi-bar-chart-fill"></i>
+                            Estadística Descriptiva
+                        </div>
+                        <div class="card-body">
+                            <div id="descriptiveStats" class="d-flex flex-wrap">
+                                <!-- JS will populate -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tabla de Frecuencias -->
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header position-relative">
+                            <i class="bi bi-table"></i>
+                            Tabla de Frecuencias
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped table-hover table-custom" id="freqTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Intervalo de Clase</th>
+                                            <th>FA</th>
+                                            <th>FR</th>
+                                            <th>FAC</th>
+                                            <th>FRAC</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header position-relative">
+                            <i class="bi bi-bar-chart-line"></i>
+                            Histograma y Polígono
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="histoChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header position-relative">
+                            <i class="bi bi-graph-up"></i>
+                            Ojiva (Acumulada)
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="ojivaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header position-relative">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            Diagrama de Pareto
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="paretoChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Probabilidad y Combinatoria -->
+        <div class="row mt-4">
+            <!-- Operaciones Conjuntos -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header position-relative">
+                        <i class="bi bi-collection"></i>
+                        Operaciones con Conjuntos
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="text" id="setA" class="form-control" placeholder="Conjunto A (1,2,3)">
+                            </div>
+                            <div class="col-6">
+                                <input type="text" id="setB" class="form-control" placeholder="Conjunto B (2,3,4)">
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-primary mt-3" onclick="calculateSets()">Calcular
+                            Conjuntos</button>
+                        <div id="setResults" class="mt-3 small"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Probabilidad -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header position-relative">
+                        <i class="bi bi-dice-5"></i>
+                        Probabilidad Simple y Multiplicativa
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6>Simple:</h6>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="number" id="fav" class="form-control" placeholder="Casos favorables">
+                                <input type="number" id="total" class="form-control" placeholder="Casos totales">
+                                <button class="btn btn-outline-primary" onclick="simpleProb()">Calc</button>
+                            </div>
+                            <div id="simpleProbRes" class="small text-muted"></div>
+                        </div>
+                        <hr>
+                        <div>
+                            <h6>Regla Multiplicativa (Independientes):</h6>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" id="pA" class="form-control" placeholder="P(A) ej 0.5">
+                                <input type="text" id="pB" class="form-control" placeholder="P(B) ej 0.4">
+                                <button class="btn btn-outline-primary" onclick="multProb()">Calc</button>
+                            </div>
+                            <div id="multProbRes" class="small text-muted"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combinatoria -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header position-relative">
+                        <i class="bi bi-shuffle"></i>
+                        Permutaciones y Combinaciones
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text">n</span>
+                            <input type="number" id="nVal" class="form-control">
+                            <span class="input-group-text">r</span>
+                            <input type="number" id="rVal" class="form-control">
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <button class="btn btn-sm btn-primary" onclick="calcPerm()">Permutar (nPr)</button>
+                            <button class="btn btn-sm btn-success" onclick="calcComb()">Combinar (nCr)</button>
+                        </div>
+                        <div id="combRes" class="mt-3 fw-bold"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagrama de Árbol -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header position-relative">
+                        <i class="bi bi-diagram-3"></i>
+                        Diagrama de Árbol (Esquemático)
+                    </div>
+                    <div class="card-body">
+                        <p class="small">Experimento de 2 niveles (Ej: Moneda y Dado)</p>
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="text" id="level1" class="form-control" placeholder="Nivel 1 (A, B)">
+                            <input type="text" id="level2" class="form-control" placeholder="Nivel 2 (X, Y)">
+                            <button class="btn btn-outline-primary" onclick="generateTree()">Generar</button>
+                        </div>
+                        <div id="tree-diagram"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = [];
+        let charts = {};
+
+        function generateRandomData() {
+            const randoms = Array.from({ length: 20 }, () => Math.floor(Math.random() * 100) + 1);
+            document.getElementById('dataInput').value = randoms.join(', ');
+            processData();
+        }
+
+        function processData() {
+            const raw = document.getElementById('dataInput').value;
+            currentData = raw.split(',')
+                .map(x => parseFloat(x.trim()))
+                .filter(x => !isNaN(x))
+                .sort((a, b) => a - b);
+
+            if (currentData.length < 2) {
+                alert("Por favor ingresa al menos 2 datos numéricos.");
+                return;
+            }
+
+            document.getElementById('resultsSection').style.display = 'block';
+
+            renderDescriptive();
+            const freqTableData = calculateFrequencyTable();
+            renderTable(freqTableData);
+            renderCharts(freqTableData);
+        }
+
+        function renderDescriptive() {
+            const sum = currentData.reduce((a, b) => a + b, 0);
+            const mean = (sum / currentData.length).toFixed(2);
+
+            const mid = Math.floor(currentData.length / 2);
+            const median = currentData.length % 2 !== 0
+                ? currentData[mid]
+                : ((currentData[mid - 1] + currentData[mid]) / 2).toFixed(2);
+
+            const counts = {};
+            currentData.forEach(x => counts[x] = (counts[x] || 0) + 1);
+            let maxFreq = 0, modes = [];
+            for (const val in counts) {
+                if (counts[val] > maxFreq) {
+                    maxFreq = counts[val];
+                    modes = [val];
+                } else if (counts[val] === maxFreq && maxFreq > 1) {
+                    modes.push(val);
+                }
+            }
+            const moda = maxFreq > 1 ? modes.join(', ') : 'No hay moda';
+
+            const min = currentData[0];
+            const max = currentData[currentData.length - 1];
+            const range = (max - min).toFixed(2);
+
+            const container = document.getElementById('descriptiveStats');
+            container.innerHTML = `
+            <div class="result-badge"><i class="bi bi-reception-4"></i><strong>Media:</strong> ${mean}</div>
+            <div class="result-badge"><i class="bi bi-distribute-horizontal"></i><strong>Mediana:</strong> ${median}</div>
+            <div class="result-badge"><i class="bi bi-repeat"></i><strong>Moda:</strong> ${moda}</div>
+            <div class="result-badge"><i class="bi bi-arrow-down-short"></i><strong>Mínimo:</strong> ${min}</div>
+            <div class="result-badge"><i class="bi bi-arrow-up-short"></i><strong>Máximo:</strong> ${max}</div>
+            <div class="result-badge"><i class="bi bi-arrows-expand"></i><strong>Rango:</strong> ${range}</div>
+        `;
+        }
+
+        function calculateFrequencyTable() {
+            const n = currentData.length;
+            if (n === 0) return [];
+
+            // Regla de Sturges para determinar el número de intervalos
+            const k = Math.ceil(1 + (3.322 * Math.log10(n)));
+            const min = currentData[0];
+            const max = currentData[n - 1];
+            const range = max - min;
+            const width = range === 0 ? 1 : (range / k);
+
+            const bins = [];
+            for (let i = 0; i < k; i++) {
+                const lower = min + (i * width);
+                const upper = i === k - 1 ? max : min + ((i + 1) * width);
+                bins.push({
+                    label: `[${lower.toFixed(2)}, ${upper.toFixed(2)}${i === k - 1 ? ']' : ')'}`,
+                    lower,
+                    upper,
+                    fi: 0
+                });
+            }
+
+            // Conteo de frecuencias por intervalo
+            currentData.forEach(val => {
+                for (let i = 0; i < bins.length; i++) {
+                    const isLast = i === bins.length - 1;
+                    if (val >= bins[i].lower && (val < bins[i].upper || (isLast && val <= bins[i].upper))) {
+                        bins[i].fi++;
+                        break;
+                    }
+                }
+            });
+
+            let Fi = 0;
+            return bins.map(bin => {
+                const fr = (bin.fi / n).toFixed(4);
+                Fi += bin.fi;
+                const Fr = (Fi / n).toFixed(4);
+                return { val: bin.label, fi: bin.fi, fr, Fi, Fr };
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = document.querySelector('#freqTable tbody');
+            tbody.innerHTML = data.map(row => `
+            <tr>
+                <td>${row.val}</td>
+                <td>${row.fi}</td>
+                <td>${row.fr}</td>
+                <td>${row.Fi}</td>
+                <td>${row.Fr}</td>
+            </tr>
+        `).join('');
+        }
+
+        function renderCharts(data) {
+            const labels = data.map(d => d.val);
+            const fiData = data.map(d => d.fi);
+            const FiData = data.map(d => d.Fi);
+            const FrData = data.map(d => d.Fr);
+
+            // Clear existing charts
+            Object.values(charts).forEach(c => c.destroy());
+
+            // Histo + Polygon
+            charts.histo = new Chart(document.getElementById('histoChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Frecuencia Absoluta',
+                            data: fiData,
+                            backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                            borderColor: '#6366f1',
+                            borderWidth: 1.5,
+                            barPercentage: 1.0,
+                            categoryPercentage: 1.0,
+                            borderRadius: { topLeft: 12, topRight: 12 },
+                            order: 2
+                        },
+                        {
+                            label: 'Tendencia',
+                            data: fiData,
+                            type: 'line',
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.05)',
+                            borderWidth: 4,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#ec4899',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 9,
+                            tension: 0.5,
+                            fill: true,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { color: '#64748b', font: { family: "'Plus Jakarta Sans'", size: 12 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b', font: { family: "'Plus Jakarta Sans'", size: 12 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#1e293b', font: { family: "'Outfit'", weight: '600', size: 13 } } }
+                    }
+                }
+            });
+
+            // Ojiva
+            charts.ojiva = new Chart(document.getElementById('ojivaChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Frecuencia Acumulada',
+                        data: FiData,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#6366f1',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: '#f1f5f9' }, ticks: { color: '#64748b' } },
+                        x: { ticks: { color: '#64748b' } }
+                    },
+                    plugins: { legend: { labels: { color: '#1e293b', font: { family: "'Outfit'", weight: '600' } } } }
+                }
+            });
+
+            // Pareto
+            const sortedPareto = [...data].sort((a, b) => b.fi - a.fi);
+            const paretoLabels = sortedPareto.map(d => d.val);
+            const paretoFi = sortedPareto.map(d => d.fi);
+            let cumSum = 0;
+            const paretoCumPct = paretoFi.map(f => {
+                cumSum += f;
+                return ((cumSum / currentData.length) * 100).toFixed(2);
+            });
+
+            charts.pareto = new Chart(document.getElementById('paretoChart'), {
+                type: 'bar',
+                data: {
+                    labels: paretoLabels,
+                    datasets: [
+                        {
+                            label: 'Frecuencia',
+                            data: paretoFi,
+                            backgroundColor: '#f1f5f9',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: '% Acumulado',
+                            data: paretoCumPct,
+                            type: 'line',
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.05)',
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#ec4899',
+                            pointBorderWidth: 2,
+                            borderWidth: 3,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    scales: {
+                        y: { type: 'linear', position: 'left', grid: { color: '#f1f5f9' }, ticks: { color: '#64748b' } },
+                        y1: { type: 'linear', position: 'right', max: 100, min: 0, ticks: { color: '#64748b' } }
+                    },
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#1e293b', font: { family: "'Outfit'", weight: '600' } } } }
+                }
+            });
+        }
+
+        // Módulos Auxiliares
+        function calculateSets() {
+            const a = new Set(document.getElementById('setA').value.split(',').map(x => x.trim()));
+            const b = new Set(document.getElementById('setB').value.split(',').map(x => x.trim()));
+
+            const union = new Set([...a, ...b]);
+            const intersect = new Set([...a].filter(x => b.has(x)));
+            const diffAB = new Set([...a].filter(x => !b.has(x)));
+
+            document.getElementById('setResults').innerHTML = `
+            <strong>Unión (A ∪ B):</strong> {${Array.from(union).join(', ')}} <br>
+            <strong>Intersección (A ∩ B):</strong> {${Array.from(intersect).join(', ')}} <br>
+            <strong>Diferencia (A - B):</strong> {${Array.from(diffAB).join(', ')}}
+        `;
+        }
+
+        function simpleProb() {
+            const fav = parseFloat(document.getElementById('fav').value);
+            const tot = parseFloat(document.getElementById('total').value);
+            if (tot === 0) return;
+            const res = (fav / tot).toFixed(4);
+            document.getElementById('simpleProbRes').innerText = `Probabilidad: ${res} (${(res * 100).toFixed(2)}%)`;
+        }
+
+        function multProb() {
+            const pa = parseFloat(document.getElementById('pA').value);
+            const pb = parseFloat(document.getElementById('pB').value);
+            const res = (pa * pb).toFixed(4);
+            document.getElementById('multProbRes').innerText = `P(A ∩ B): ${res}`;
+        }
+
+        function factorial(n) {
+            if (n < 0) return 0;
+            if (n === 0 || n === 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= n; i++) res *= i;
+            return res;
+        }
+
+        function calcPerm() {
+            const n = parseInt(document.getElementById('nVal').value);
+            const r = parseInt(document.getElementById('rVal').value);
+            if (n < r) { alert("n debe ser >= r"); return; }
+            const res = factorial(n) / factorial(n - r);
+            document.getElementById('combRes').innerText = `nPr = ${res}`;
+        }
+
+        function calcComb() {
+            const n = parseInt(document.getElementById('nVal').value);
+            const r = parseInt(document.getElementById('rVal').value);
+            if (n < r) { alert("n debe ser >= r"); return; }
+            const res = factorial(n) / (factorial(r) * factorial(n - r));
+            document.getElementById('combRes').innerText = `nCr = ${res}`;
+        }
+
+        function generateTree() {
+            const l1 = document.getElementById('level1').value.split(',').map(x => x.trim());
+            const l2 = document.getElementById('level2').value.split(',').map(x => x.trim());
+
+            let output = "Diagrama de Árbol:\n\n";
+            l1.forEach(item1 => {
+                output += `● ${item1}\n`;
+                l2.forEach(item2 => {
+                    output += `   └── ${item2} → (${item1}, ${item2})\n`;
+                });
+            });
+            document.getElementById('tree-diagram').innerText = output;
+        }
+    </script>
+
+    <footer class="text-center py-5 mt-5">
+        <div class="container">
+            <p class="text-dim small mb-0">&copy; 2026 Genny Navarrete -2A- DSM</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
